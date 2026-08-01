@@ -88,17 +88,8 @@ export default function HomePage() {
         }}
       >
         {/* Logo */}
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 14,
-            overflow: "hidden",
-            marginBottom: 36,
-            border: "1px solid rgba(201,168,76,0.2)",
-          }}
-        >
-          <Image src="/logo.jpg" alt="Lewrage" width={56} height={56} style={{ objectFit: "cover" }} />
+        <div style={{ width: 64, height: 64, marginBottom: 32 }}>
+          <Image src="/logo.png" alt="Lewrage" width={64} height={64} style={{ objectFit: "contain" }} />
         </div>
 
         {/* Label */}
@@ -614,8 +605,8 @@ export default function HomePage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 26, height: 26, borderRadius: 6, overflow: "hidden", border: "1px solid rgba(201,168,76,0.18)" }}>
-            <Image src="/logo.jpg" alt="Lewrage" width={26} height={26} style={{ objectFit: "cover" }} />
+          <div style={{ width: 28, height: 28 }}>
+            <Image src="/logo.png" alt="Lewrage" width={28} height={28} style={{ objectFit: "contain" }} />
           </div>
           <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(240,235,224,0.4)", fontFamily: "var(--font-sans)" }}>
             Lewrage
