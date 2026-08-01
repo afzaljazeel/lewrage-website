@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: "Lewrage — Personal Brand Agency",
 };
 
-const CALENDLY_URL = "https://calendly.com/YOUR_CALENDLY_LINK";
 const YOUTUBE_VIDEO_ID = "YOUR_YOUTUBE_VIDEO_ID";
 
 const clients = [
@@ -64,19 +63,19 @@ export default function HomePage() {
       />
 
       {/* ═══════════════════════════════════
-          HERO — 85vh so video peeks below
+          HERO — compact so video peeks below
       ═══════════════════════════════════ */}
       <section
         style={{
           position: "relative",
           zIndex: 1,
-          minHeight: "85vh",
+          minHeight: "80vh",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           textAlign: "center",
-          padding: "72px 24px 48px",
+          padding: "56px 24px 32px",
         }}
       >
         {/* Subtle gold glow */}
@@ -93,22 +92,22 @@ export default function HomePage() {
           }}
         />
 
-        <div style={{ position: "relative", zIndex: 1, maxWidth: 700 }}>
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 680 }}>
           {/* Logo */}
-          <div style={{ width: 60, height: 60, margin: "0 auto 32px" }}>
-            <Image src="/logo.png" alt="Lewrage" width={60} height={60} style={{ objectFit: "contain" }} />
+          <div style={{ width: 44, height: 44, margin: "0 auto 20px" }}>
+            <Image src="/logo.png" alt="Lewrage" width={44} height={44} style={{ objectFit: "contain" }} />
           </div>
 
           {/* Heading */}
           <h1
             style={{
               fontFamily: "var(--font-serif)",
-              fontSize: "clamp(48px, 7.5vw, 88px)",
+              fontSize: "clamp(38px, 6vw, 70px)",
               fontWeight: 600,
-              lineHeight: 1.04,
+              lineHeight: 1.06,
               letterSpacing: "-0.01em",
               color: "#f0ebe0",
-              marginBottom: 24,
+              marginBottom: 18,
             }}
           >
             The best founders
@@ -124,11 +123,11 @@ export default function HomePage() {
           {/* Subtext */}
           <p
             style={{
-              fontSize: "clamp(15px, 1.6vw, 17px)",
-              lineHeight: 1.8,
-              color: "rgba(240,235,224,0.52)",
-              maxWidth: 520,
-              margin: "0 auto 40px",
+              fontSize: "clamp(14px, 1.5vw, 16px)",
+              lineHeight: 1.75,
+              color: "rgba(240,235,224,0.65)",
+              maxWidth: 480,
+              margin: "0 auto 28px",
             }}
           >
             The Lewrage System has taken founders with real expertise and turned them
@@ -136,16 +135,14 @@ export default function HomePage() {
             framework into your brand.
           </p>
 
-          {/* CTA */}
+          {/* CTA — scrolls to Calendly */}
           <a
-            href={CALENDLY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#book"
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: 10,
-              padding: "15px 34px",
+              padding: "14px 32px",
               background: "#C9A84C",
               color: "#000",
               fontFamily: "var(--font-sans)",
@@ -154,10 +151,11 @@ export default function HomePage() {
               letterSpacing: "0.05em",
               borderRadius: 4,
               textTransform: "uppercase",
+              textDecoration: "none",
             }}
           >
             Book a strategy call
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </a>
@@ -165,7 +163,7 @@ export default function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════
-          VIDEO — starts peeking into view
+          VIDEO — sits right under hero CTA
       ═══════════════════════════════════ */}
       <section
         style={{
@@ -173,23 +171,9 @@ export default function HomePage() {
           zIndex: 1,
           maxWidth: 860,
           margin: "0 auto",
-          padding: "0 24px 96px",
-          textAlign: "center",
+          padding: "0 24px 80px",
         }}
       >
-        <p
-          style={{
-            fontSize: 11,
-            letterSpacing: "0.3em",
-            textTransform: "uppercase",
-            color: "rgba(240,235,224,0.3)",
-            marginBottom: 40,
-            fontWeight: 500,
-          }}
-        >
-          Watch before you book
-        </p>
-
         <div
           style={{
             position: "relative",
@@ -224,23 +208,24 @@ export default function HomePage() {
           CALENDLY
       ═══════════════════════════════════ */}
       <section
+        id="book"
         style={{
           position: "relative",
           zIndex: 1,
           maxWidth: 860,
           margin: "0 auto",
-          padding: "80px 24px",
+          padding: "40px 24px 48px",
           textAlign: "center",
         }}
       >
         <h2
           style={{
             fontFamily: "var(--font-serif)",
-            fontSize: "clamp(32px, 4vw, 54px)",
+            fontSize: "clamp(28px, 3.5vw, 48px)",
             fontWeight: 500,
             lineHeight: 1.1,
             color: "#f0ebe0",
-            marginBottom: 12,
+            marginBottom: 8,
           }}
         >
           Book your strategy call.
@@ -248,8 +233,8 @@ export default function HomePage() {
         <p
           style={{
             fontSize: 15,
-            color: "rgba(240,235,224,0.4)",
-            marginBottom: 48,
+            color: "rgba(240,235,224,0.5)",
+            marginBottom: 32,
             lineHeight: 1.7,
           }}
         >
@@ -271,7 +256,7 @@ export default function HomePage() {
           zIndex: 1,
           maxWidth: 900,
           margin: "0 auto",
-          padding: "80px 24px",
+          padding: "64px 24px",
           textAlign: "center",
         }}
       >
@@ -280,9 +265,9 @@ export default function HomePage() {
             fontSize: 11,
             letterSpacing: "0.3em",
             textTransform: "uppercase",
-            color: "rgba(240,235,224,0.3)",
-            marginBottom: 16,
-            fontWeight: 500,
+            color: "rgba(240,235,224,0.55)",
+            marginBottom: 14,
+            fontWeight: 600,
           }}
         >
           On the call
@@ -290,11 +275,11 @@ export default function HomePage() {
         <h2
           style={{
             fontFamily: "var(--font-serif)",
-            fontSize: "clamp(30px, 4vw, 50px)",
+            fontSize: "clamp(28px, 4vw, 48px)",
             fontWeight: 500,
             lineHeight: 1.1,
             color: "#f0ebe0",
-            marginBottom: 64,
+            marginBottom: 48,
           }}
         >
           What you walk away with.
@@ -313,7 +298,7 @@ export default function HomePage() {
             <div
               key={numeral}
               style={{
-                padding: "32px 36px 40px",
+                padding: "28px 32px 36px",
                 borderTop: "2px solid #C9A84C",
                 borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none",
                 position: "relative",
@@ -324,10 +309,10 @@ export default function HomePage() {
                 style={{
                   fontFamily: "var(--font-serif)",
                   fontSize: 13,
-                  color: "rgba(201,168,76,0.6)",
+                  color: "rgba(201,168,76,0.75)",
                   letterSpacing: "0.12em",
-                  marginBottom: 20,
-                  fontWeight: 500,
+                  marginBottom: 16,
+                  fontWeight: 600,
                 }}
               >
                 {numeral}
@@ -337,10 +322,10 @@ export default function HomePage() {
               <h3
                 style={{
                   fontFamily: "var(--font-serif)",
-                  fontSize: "clamp(22px, 2.5vw, 28px)",
-                  fontWeight: 500,
+                  fontSize: "clamp(20px, 2.2vw, 26px)",
+                  fontWeight: 600,
                   color: "#f0ebe0",
-                  marginBottom: 14,
+                  marginBottom: 12,
                   lineHeight: 1.15,
                 }}
               >
@@ -351,7 +336,7 @@ export default function HomePage() {
               <p
                 style={{
                   fontSize: 14,
-                  color: "rgba(240,235,224,0.45)",
+                  color: "rgba(240,235,224,0.7)",
                   lineHeight: 1.85,
                 }}
               >
@@ -361,17 +346,15 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* CTA */}
-        <div style={{ marginTop: 64 }}>
+        {/* CTA — scrolls to Calendly */}
+        <div style={{ marginTop: 48 }}>
           <a
-            href={CALENDLY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#book"
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: 10,
-              padding: "15px 34px",
+              padding: "14px 32px",
               background: "#C9A84C",
               color: "#000",
               fontFamily: "var(--font-sans)",
@@ -380,10 +363,11 @@ export default function HomePage() {
               letterSpacing: "0.05em",
               borderRadius: 4,
               textTransform: "uppercase",
+              textDecoration: "none",
             }}
           >
             Claim your spot
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </a>
@@ -401,7 +385,7 @@ export default function HomePage() {
           zIndex: 1,
           maxWidth: 900,
           margin: "0 auto",
-          padding: "80px 24px 96px",
+          padding: "64px 24px 80px",
           textAlign: "center",
         }}
       >
@@ -410,9 +394,9 @@ export default function HomePage() {
             fontSize: 11,
             letterSpacing: "0.3em",
             textTransform: "uppercase",
-            color: "rgba(240,235,224,0.3)",
-            marginBottom: 16,
-            fontWeight: 500,
+            color: "rgba(240,235,224,0.55)",
+            marginBottom: 14,
+            fontWeight: 600,
           }}
         >
           Founders we have worked with
@@ -420,11 +404,11 @@ export default function HomePage() {
         <h2
           style={{
             fontFamily: "var(--font-serif)",
-            fontSize: "clamp(28px, 4vw, 46px)",
+            fontSize: "clamp(26px, 3.5vw, 44px)",
             fontWeight: 500,
             lineHeight: 1.12,
             color: "#f0ebe0",
-            marginBottom: 56,
+            marginBottom: 44,
           }}
         >
           The names behind the brands.
@@ -447,8 +431,8 @@ export default function HomePage() {
                 gap: 12,
                 padding: "9px 18px 9px 9px",
                 borderRadius: 999,
-                border: "1px solid rgba(201,168,76,0.16)",
-                background: "rgba(201,168,76,0.03)",
+                border: "1px solid rgba(201,168,76,0.18)",
+                background: "rgba(201,168,76,0.04)",
               }}
             >
               <div
@@ -456,8 +440,8 @@ export default function HomePage() {
                   width: 34,
                   height: 34,
                   borderRadius: "50%",
-                  background: "rgba(201,168,76,0.1)",
-                  border: "1px solid rgba(201,168,76,0.22)",
+                  background: "rgba(201,168,76,0.12)",
+                  border: "1px solid rgba(201,168,76,0.25)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -472,7 +456,7 @@ export default function HomePage() {
               </div>
               <div style={{ textAlign: "left" }}>
                 <p style={{ fontSize: 12, fontWeight: 600, color: "#f0ebe0", lineHeight: 1.2 }}>{name}</p>
-                <p style={{ fontSize: 10, color: "rgba(240,235,224,0.35)", marginTop: 2 }}>{handle}</p>
+                <p style={{ fontSize: 10, color: "rgba(240,235,224,0.45)", marginTop: 2 }}>{handle}</p>
               </div>
             </div>
           ))}
@@ -480,11 +464,11 @@ export default function HomePage() {
 
         <p
           style={{
-            marginTop: 36,
+            marginTop: 32,
             fontFamily: "var(--font-serif)",
             fontStyle: "italic",
             fontSize: 17,
-            color: "rgba(240,235,224,0.25)",
+            color: "rgba(240,235,224,0.35)",
           }}
         >
           And many more.
@@ -502,18 +486,18 @@ export default function HomePage() {
           zIndex: 1,
           maxWidth: 600,
           margin: "0 auto",
-          padding: "96px 24px 112px",
+          padding: "80px 24px 96px",
           textAlign: "center",
         }}
       >
         <h2
           style={{
             fontFamily: "var(--font-serif)",
-            fontSize: "clamp(38px, 6vw, 68px)",
+            fontSize: "clamp(34px, 5.5vw, 62px)",
             fontWeight: 600,
             lineHeight: 1.06,
             color: "#f0ebe0",
-            marginBottom: 20,
+            marginBottom: 18,
           }}
         >
           The window to work
@@ -523,9 +507,9 @@ export default function HomePage() {
         <p
           style={{
             fontSize: 15,
-            color: "rgba(240,235,224,0.42)",
+            color: "rgba(240,235,224,0.6)",
             lineHeight: 1.85,
-            marginBottom: 44,
+            marginBottom: 40,
           }}
         >
           We keep our roster intentionally tight. Every client gets the full weight
@@ -533,14 +517,12 @@ export default function HomePage() {
           where it starts.
         </p>
         <a
-          href={CALENDLY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#book"
           style={{
             display: "inline-flex",
             alignItems: "center",
             gap: 10,
-            padding: "17px 40px",
+            padding: "16px 40px",
             background: "#C9A84C",
             color: "#000",
             fontFamily: "var(--font-sans)",
@@ -549,10 +531,11 @@ export default function HomePage() {
             letterSpacing: "0.05em",
             borderRadius: 4,
             textTransform: "uppercase",
+            textDecoration: "none",
           }}
         >
           Book your call now
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </a>
@@ -575,14 +558,12 @@ export default function HomePage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 26, height: 26 }}>
-            <Image src="/logo.png" alt="Lewrage" width={26} height={26} style={{ objectFit: "contain" }} />
-          </div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(240,235,224,0.35)", fontFamily: "var(--font-sans)" }}>
+          <Image src="/logo.png" alt="Lewrage" width={26} height={26} style={{ objectFit: "contain" }} />
+          <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(240,235,224,0.4)", fontFamily: "var(--font-sans)" }}>
             Lewrage
           </span>
         </div>
-        <p style={{ fontSize: 11, color: "rgba(240,235,224,0.2)", letterSpacing: "0.04em" }}>
+        <p style={{ fontSize: 11, color: "rgba(240,235,224,0.22)", letterSpacing: "0.04em" }}>
           © {new Date().getFullYear()} Lewrage Agency
         </p>
       </footer>
