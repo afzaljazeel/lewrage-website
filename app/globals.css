@@ -1,0 +1,22 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #000;
+  color: #f0ebe0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(201, 168, 76, 0.3);
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Calendly override */
+.calendly-inline-widget {
+  border-radius: 16px;
+  overflow: hidden;
+}
