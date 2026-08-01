@@ -2,9 +2,6 @@
 
 import { useEffect } from "react";
 
-// Replace this with your actual Calendly URL
-const CALENDLY_URL = "https://calendly.com/YOUR_CALENDLY_LINK";
-
 export default function CalendlyWidget() {
   useEffect(() => {
     const script = document.createElement("script");
@@ -19,7 +16,7 @@ export default function CalendlyWidget() {
   return (
     <div
       className="calendly-inline-widget"
-      data-url={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=0a0a0a&text_color=f0ebe0&primary_color=C9A84C`}
+      data-url="https://calendly.com/afzaljazeel/30min?hide_gdpr_banner=1&primary_color=f2d700"
       style={{ minWidth: 320, height: 700 }}
     />
   );
