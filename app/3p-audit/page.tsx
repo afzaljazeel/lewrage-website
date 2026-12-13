@@ -36,20 +36,19 @@ export default function AuditPage() {
           your personal brand.
         </h1>
         <p className={styles.sub}>
-          Score your brand out of 30 in 10 minutes, and find out which P is costing you clients.
+          Audit your brand in 10 minutes and find out what is costing you clients.
         </p>
         <OpenButton />
-        <p className={styles.small}>Free. 6 quick questions. Opens straight away.</p>
 
         <div className={styles.stack} aria-hidden="true">
           <div className={`${styles.card} ${styles.card1}`}>
-            <Image src="/3p-audit/page-3.webp" alt="" width={909} height={1287} sizes="(max-width: 600px) 40vw, 220px" />
+            <Image src="/3p-audit/page-2-blur.webp" alt="" width={909} height={1287} sizes="(max-width: 600px) 40vw, 220px" />
           </div>
           <div className={`${styles.card} ${styles.card2}`}>
-            <Image src="/3p-audit/page-1.webp" alt="" width={909} height={1287} sizes="(max-width: 600px) 46vw, 250px" priority />
+            <Image src="/3p-audit/page-1-blur.webp" alt="" width={909} height={1287} sizes="(max-width: 600px) 46vw, 250px" priority />
           </div>
           <div className={`${styles.card} ${styles.card3}`}>
-            <Image src="/3p-audit/page-6.webp" alt="" width={909} height={1287} sizes="(max-width: 600px) 40vw, 220px" />
+            <Image src="/3p-audit/page-4-blur.webp" alt="" width={909} height={1287} sizes="(max-width: 600px) 40vw, 220px" />
           </div>
           <span className={`${styles.tag} ${styles.tag1}`}>Person</span>
           <span className={`${styles.tag} ${styles.tag2}`}>Proof</span>
@@ -62,9 +61,9 @@ export default function AuditPage() {
       <section className={styles.section}>
         <h2 className={styles.h2}>The 3P Self-Audit, by Afzal Jazeel</h2>
         <p>
-          The system I use to build personal brands for founders, turned into a self-audit. You check your{" "}
-          <span className={styles.p}>Person</span>, your <span className={styles.p}>Proof</span> and your{" "}
-          <span className={styles.p}>Promise</span>, score each out of 10, and see exactly which one to fix first.
+          The exact system I use to build profitable personal brands for founders, turned into a self-audit. You
+          score your <span className={styles.p}>Person</span>, your <span className={styles.p}>Proof</span> and your{" "}
+          <span className={styles.p}>Promise</span>, and see which one is costing you clients.
         </p>
         <Image
           className={styles.venn}
@@ -79,10 +78,9 @@ export default function AuditPage() {
       <section className={styles.section}>
         <h2 className={styles.h2}>What&apos;s inside</h2>
         <ul className={styles.list}>
-          <li>The 3P Method on one page, and what happens when the three Ps overlap.</li>
-          <li>How to build each P, step by step.</li>
-          <li>A 10-minute self-score out of 30, with what your score means.</li>
-          <li>What to post this week for each P.</li>
+          <li>The 3P Method</li>
+          <li>Self-scoring guideline</li>
+          <li>How to use it for your exact scenario</li>
         </ul>
         <p className={styles.forWho}>
           For founders with a service or expert business who get views but not enough clients.

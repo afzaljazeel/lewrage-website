@@ -10,8 +10,8 @@ import {
   PDF_PATH,
   POSTING_STATUS,
   REVENUE_BANDS,
-  WEAKEST_P,
   isQualified,
+  cleanHandle,
   startHint,
   type Choice,
 } from "@/lib/3p-audit/config";
@@ -24,7 +24,7 @@ type Answers = {
   offer_type: string;
   revenue_band: string;
   posting_status: string;
-  weakest_p: string;
+  instagram: string;
 };
 
 const EMPTY: Answers = {
@@ -34,26 +34,26 @@ const EMPTY: Answers = {
   offer_type: "",
   revenue_band: "",
   posting_status: "",
-  weakest_p: "",
+  instagram: "",
 };
 
 type ChoiceStep = {
   kind: "choice";
-  key: "offer_type" | "revenue_band" | "posting_status" | "weakest_p";
+  key: "offer_type" | "revenue_band" | "posting_status";
   question: string;
   choices: Choice[];
   optional: boolean;
 };
-type Step = { kind: "name" } | { kind: "email" } | ChoiceStep;
+type Step = { kind: "name" } | { kind: "email" } | { kind: "instagram" } | ChoiceStep;
 
-// Order agreed with Afzal: name, email, offer (required), then revenue, then the brand questions.
+// Order agreed with Afzal: name, email, offer (required), then revenue, posting, and Instagram handle (optional).
 const STEPS: Step[] = [
   { kind: "name" },
   { kind: "email" },
   {
     kind: "choice",
     key: "offer_type",
-    question: "Do you have a service or digital offer you want to scale with your personal brand?",
+    question: "What kind of business are you building your brand for?",
     choices: OFFER_TYPES,
     optional: false,
   },
@@ -67,17 +67,11 @@ const STEPS: Step[] = [
   {
     kind: "choice",
     key: "posting_status",
-    question: "Are you posting content and building your brand right now?",
+    question: "Are you posting content and building your personal brand?",
     choices: POSTING_STATUS,
     optional: true,
   },
-  {
-    kind: "choice",
-    key: "weakest_p",
-    question: "Which P do you think is your weakest right now?",
-    choices: WEAKEST_P,
-    optional: true,
-  },
+  { kind: "instagram" },
 ];
 const TOTAL = STEPS.length;
 const STORE_KEY = "3p_answers";
@@ -89,8 +83,6 @@ export default function AuditFlow() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ qualified: boolean } | null>(null);
-  const [handle, setHandle] = useState("");
-  const [handleState, setHandleState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [honeypot, setHoneypot] = useState("");
 
   const startedAt = useRef(0);
@@ -210,7 +202,7 @@ export default function AuditFlow() {
           offer_type: a.offer_type,
           revenue_band: a.revenue_band || null,
           posting_status: a.posting_status || null,
-          weakest_p: a.weakest_p || null,
+          instagram: a.instagram ? cleanHandle(a.instagram) || null : null,
         }),
       });
       const data = await r.json().catch(() => ({}));
@@ -230,6 +222,8 @@ export default function AuditFlow() {
     if (s.kind === "name" && !updated.first_name.trim()) return setError("Please add your first name.");
     if (s.kind === "email" && !EMAIL_RE.test(updated.email.trim()))
       return setError("Please check your email, for example name@gmail.com");
+    if (s.kind === "instagram" && updated.instagram.trim() && !cleanHandle(updated.instagram))
+      return setError("That doesn't look like an Instagram handle. Try @yourname, or skip.");
     track("step_done", step + 1);
     // Name, email and offer are in: save the lead now, so it isn't lost if they stop here.
     if (s.kind === "choice" && s.key === "offer_type" && !lead.current) {
@@ -246,22 +240,6 @@ export default function AuditFlow() {
     const updated = { ...answers, [key]: value };
     setAnswers(updated);
     setTimeout(() => next(updated), 180);
-  }
-
-  async function sendHandle(e: React.FormEvent) {
-    e.preventDefault();
-    if (!handle.trim()) return;
-    setHandleState("sending");
-    try {
-      const r = await fetch("/api/3p-audit/handle", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...leadIds.current, instagram: handle }),
-      });
-      setHandleState(r.ok ? "sent" : "error");
-    } catch {
-      setHandleState("error");
-    }
   }
 
   if (!open) return null;
@@ -307,13 +285,8 @@ export default function AuditFlow() {
         {done ? (
           <ThankYou
             name={answers.first_name}
-            weakest={answers.weakest_p}
             qualified={done.qualified}
             bookingHref={bookingHref}
-            handle={handle}
-            setHandle={setHandle}
-            handleState={handleState}
-            sendHandle={sendHandle}
           />
         ) : (
           <div className={styles.stepBody} key={step}>
@@ -402,6 +375,51 @@ export default function AuditFlow() {
               </form>
             )}
 
+            {s.kind === "instagram" && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  next();
+                }}
+              >
+                <label className={styles.question} htmlFor="a-ig">
+                  What&apos;s your Instagram handle?
+                </label>
+                <input
+                  id="a-ig"
+                  ref={inputRef}
+                  className={styles.input}
+                  value={answers.instagram}
+                  onChange={(e) => set("instagram", e.target.value)}
+                  placeholder="@yourhandle"
+                  autoCapitalize="off"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  maxLength={60}
+                  disabled={busy}
+                />
+                {error && <p className={styles.error}>{error}</p>}
+                <button type="submit" className={styles.cta} disabled={busy}>
+                  {busy ? "Getting your audit ready…" : "Send me the 3P audit"}
+                </button>
+                {!busy && (
+                  <button
+                    type="button"
+                    className={styles.skip}
+                    onClick={() => {
+                      const updated = { ...answers, instagram: "" };
+                      setAnswers(updated);
+                      next(updated);
+                    }}
+                  >
+                    Skip
+                  </button>
+                )}
+              </form>
+            )}
+
             {s.kind === "choice" && (
               <fieldset className={styles.fieldset} disabled={busy}>
                 <legend className={styles.question}>{s.question}</legend>
@@ -434,9 +452,6 @@ export default function AuditFlow() {
                     Skip
                   </button>
                 ) : null}
-                {step === TOTAL - 1 && !busy && (
-                  <p className={styles.small}>Tap an answer and your audit opens straight away.</p>
-                )}
               </fieldset>
             )}
           </div>
@@ -446,17 +461,8 @@ export default function AuditFlow() {
   );
 }
 
-function ThankYou(props: {
-  name: string;
-  weakest: string;
-  qualified: boolean;
-  bookingHref: string;
-  handle: string;
-  setHandle: (v: string) => void;
-  handleState: "idle" | "sending" | "sent" | "error";
-  sendHandle: (e: React.FormEvent) => void;
-}) {
-  const { name, weakest, qualified, bookingHref, handle, setHandle, handleState, sendHandle } = props;
+function ThankYou(props: { name: string; qualified: boolean; bookingHref: string }) {
+  const { name, qualified, bookingHref } = props;
   return (
     <div className={styles.stepBody}>
       <h2 className={styles.thanksTitle}>
@@ -476,7 +482,7 @@ function ThankYou(props: {
       <a href={PDF_PATH} target="_blank" rel="noopener" className={styles.cta} onClick={() => track("pdf_download")}>
         Download the 3P Self-Audit (PDF)
       </a>
-      <p className={styles.hint}>{startHint(weakest)}</p>
+      <p className={styles.hint}>{startHint()}</p>
       <p className={styles.small}>
         A copy is on its way to your inbox too. If you can&apos;t see it, check your promotions folder.
       </p>
@@ -498,32 +504,6 @@ function ThankYou(props: {
             >
               Book a free call
             </a>
-            {handleState === "sent" ? (
-              <p className={styles.small}>Got it, I&apos;ll have a look before we talk.</p>
-            ) : (
-              <form className={styles.handleForm} onSubmit={sendHandle}>
-                <label htmlFor="a-handle" className={styles.small}>
-                  Drop your Instagram handle so I can look before we talk (optional)
-                </label>
-                <div className={styles.handleRow}>
-                  <input
-                    id="a-handle"
-                    className={styles.input}
-                    value={handle}
-                    onChange={(e) => setHandle(e.target.value)}
-                    placeholder="@yourhandle"
-                    autoCapitalize="off"
-                    autoComplete="off"
-                    spellCheck={false}
-                    maxLength={60}
-                  />
-                  <button type="submit" className={styles.smallBtn} disabled={handleState === "sending"}>
-                    Send
-                  </button>
-                </div>
-                {handleState === "error" && <p className={styles.error}>That didn&apos;t work. Check the handle and try again.</p>}
-              </form>
-            )}
           </>
         ) : (
           <>
