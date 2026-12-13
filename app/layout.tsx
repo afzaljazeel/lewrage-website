@@ -1,27 +1,16 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Lewrage — Personal Brand Agency",
+  title: "Lewrage | Personal brands for founders",
   description:
-    "We build magnetic personal brands for founders. Strategy, content, and the system to grow an audience that converts.",
+    "We build personal brands for founders with real expertise, so the right people know you, trust you and buy from you.",
   openGraph: {
-    title: "Lewrage — Personal Brand Agency",
-    description: "We build magnetic personal brands for founders.",
+    title: "Lewrage | Personal brands for founders",
+    description: "We build personal brands for founders with real expertise.",
     url: "https://lewrage.com",
     siteName: "Lewrage",
   },
@@ -29,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body>{children}</body>
     </html>
   );

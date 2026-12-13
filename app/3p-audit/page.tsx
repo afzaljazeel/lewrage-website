@@ -21,9 +21,14 @@ function Underline() {
 export default function AuditPage() {
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <Image src="/3p-audit/w-mark.png" alt="" width={28} height={22} priority />
-        <span className={styles.wordmark}>LEWRAGE</span>
+      <header className={styles.nav}>
+        <div className={styles.navInner}>
+          <a href="https://lewrage.com" className={styles.brand} aria-label="Lewrage">
+            <Image src="/3p-audit/w-mark-white.png" alt="" width={28} height={22} priority />
+            <span className={styles.wordmark}>LEWRAGE</span>
+          </a>
+          <OpenButton label="Get the audit" small />
+        </div>
       </header>
 
       {/* 1. Hero */}

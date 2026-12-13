@@ -17,22 +17,58 @@
   font-size: 17px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 .page a {
   color: inherit;
 }
 
-.header {
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 calc(50% - 50vw);
+  background: #111111;
+  color: #fff;
+}
+.navInner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 20px 0 0;
+  color: #fff !important;
+  text-decoration: none;
 }
 .wordmark {
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.32em;
+}
+.navCta {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.navCta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 /* ── Hero ───────────────────────────── */

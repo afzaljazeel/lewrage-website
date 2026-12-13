@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
-import { POSTING_STATUS, REVENUE_BANDS, cleanHandle, isQualified, isValidChoice } from "@/lib/3p-audit/config";
-import { sendDeliveryEmail, sendQualifiedNotification, supabaseConfigured, updateLead } from "@/lib/3p-audit/server";
+import { EMAIL_RE, POSTING_STATUS, REVENUE_BANDS, cleanHandle, isQualified, isValidChoice } from "@/lib/3p-audit/config";
+import {
+  clientIp,
+  rateLimited,
+  sendDeliveryEmail,
+  sendQualifiedNotification,
+  supabaseConfigured,
+  updateLead,
+} from "@/lib/3p-audit/server";
 
 // Last step: save revenue, posting and Instagram handle, mark qualified, send the PDF email (once), ping Afzal if qualified.
 export async function POST(req: Request) {
@@ -18,6 +25,18 @@ export async function POST(req: Request) {
   const clientOffer = typeof body.offer_type === "string" ? body.offer_type : null;
 
   if (!id || !token || !supabaseConfigured()) {
+    // The lead couldn't be saved (database down or not set up). Still send the PDF email,
+    // so nobody misses out, and log it so it can be found in Vercel's logs.
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const firstName = String(body.first_name ?? "").trim().slice(0, 60);
+    if (EMAIL_RE.test(email) && firstName && !rateLimited(`mail:${clientIp(req)}`, 3)) {
+      console.warn("[3p-audit] lead not stored, emailing anyway", { email, revenue, posting, instagram });
+      try {
+        await sendDeliveryEmail(email, firstName);
+      } catch (err) {
+        console.error("[3p-audit] delivery email failed", err);
+      }
+    }
     return NextResponse.json({ qualified: isQualified(clientOffer, revenue), stored: false });
   }
   let qualified = isQualified(clientOffer, revenue);

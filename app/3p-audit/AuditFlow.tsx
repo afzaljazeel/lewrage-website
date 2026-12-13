@@ -199,6 +199,8 @@ export default function AuditFlow() {
         body: JSON.stringify({
           id: ids.id,
           token: ids.token,
+          first_name: a.first_name,
+          email: a.email,
           offer_type: a.offer_type,
           revenue_band: a.revenue_band || null,
           posting_status: a.posting_status || null,
