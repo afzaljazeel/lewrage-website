@@ -15,7 +15,8 @@ async function sb(path: string, init: RequestInit & { prefer?: string } = {}) {
     ...init,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
+      // Legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys only go in apikey.
+      ...(SUPABASE_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_KEY}` } : {}),
       "Content-Type": "application/json",
       ...(init.prefer ? { Prefer: init.prefer } : {}),
     },
