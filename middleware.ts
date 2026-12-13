@@ -23,9 +23,11 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // lewrage.com/3p → the audit subdomain, keeping UTM tags.
-  if (pathname === "/3p" || pathname === "/3p/") {
-    const url = new URL(`https://3paudit.lewrage.com/${req.nextUrl.search}`);
+  // The 3P page only lives on 3paudit.lewrage.com. On lewrage.com, /3p and the
+  // page's own paths send people to the subdomain (UTM tags kept).
+  if (pathname === "/3p" || pathname === "/3p/" || PRETTY[pathname]) {
+    const target = PRETTY[pathname] ?? "/";
+    const url = new URL(`https://3paudit.lewrage.com${target}${req.nextUrl.search}`);
     return NextResponse.redirect(url, 307);
   }
   return NextResponse.next();
