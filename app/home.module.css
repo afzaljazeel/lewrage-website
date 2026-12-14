@@ -153,79 +153,6 @@
   background: #111;
 }
 
-/* What you walk away with */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-.tile {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 26px 24px 28px;
-}
-.num {
-  display: block;
-  color: var(--gold);
-  font-weight: 700;
-  font-size: 15px;
-  margin-bottom: 26px;
-}
-
-/* Case studies */
-.cases {
-  display: grid;
-  gap: 16px;
-}
-.case {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 24px;
-}
-.caseWho {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-.casePhoto {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: none;
-}
-.caseCols {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 22px;
-}
-.label {
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.results {
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-.results li {
-  display: flex;
-  flex-direction: column;
-}
-.resultValue {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
 /* Final CTA */
 .final {
   text-align: center;
@@ -254,10 +181,6 @@
 }
 
 @media (max-width: 760px) {
-  .grid,
-  .caseCols {
-    grid-template-columns: 1fr;
-  }
   .hero {
     padding-top: 52px;
   }
