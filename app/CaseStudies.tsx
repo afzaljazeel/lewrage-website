@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
-import type { CaseResult, CaseStudy } from "@/lib/home/caseStudies";
+import type { CaseResult, CaseStep, CaseStudy } from "@/lib/home/caseStudies";
 import styles from "./cases.module.css";
 
 const STEPS = ["Before", "What we fixed", "Results"] as const;
+const STEP_KEYS: CaseStep[] = ["before", "fixed", "results"];
 
 /** Splits "$12,000+" into { prefix: "$", num: 12000, decimals: 0, suffix: "+" } so the number can count up. */
 function parseValue(value: string) {
@@ -76,10 +77,11 @@ function Results({ results, run }: { results: CaseResult[]; run: boolean }) {
   );
 }
 
-function Slides({ c }: { c: CaseStudy }) {
+function Slides({ c, step }: { c: CaseStudy; step: number }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const slides = c.slides && c.slides.length > 0 ? c.slides : null;
+  const list = c.slides?.[STEP_KEYS[step]];
+  const slides = list && list.length > 0 ? list : null;
 
   const onScroll = useCallback(() => {
     const el = track.current;
@@ -97,7 +99,7 @@ function Slides({ c }: { c: CaseStudy }) {
   useEffect(() => {
     track.current?.scrollTo({ left: 0 });
     setIndex(0);
-  }, [c.slug]);
+  }, [c.slug, step]);
 
   if (!slides) {
     return (
@@ -117,6 +119,7 @@ function Slides({ c }: { c: CaseStudy }) {
   return (
     <div className={styles.media}>
       <div
+        key={`${c.slug}-${step}`}
         className={styles.track}
         ref={track}
         onScroll={onScroll}
@@ -155,6 +158,9 @@ function Slides({ c }: { c: CaseStudy }) {
           >
             →
           </button>
+          <span className={styles.count} aria-hidden="true">
+            {STEPS[step]} · {index + 1}/{slides.length}
+          </span>
           <div className={styles.dots} aria-hidden="true">
             {slides.map((s, i) => (
               <span key={s} className={i === index ? styles.dotOn : styles.dot} />
@@ -265,7 +271,7 @@ export default function CaseStudies({ cases, draft }: { cases: CaseStudy[]; draf
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        <Slides c={c} />
+        <Slides c={c} step={step} />
 
         <div className={styles.story} key={c.slug}>
           {draft && !c.ready && <span className={styles.draft}>Draft: not shown on the live site yet</span>}
@@ -273,6 +279,7 @@ export default function CaseStudies({ cases, draft }: { cases: CaseStudy[]; draf
             {c.name}
             {c.handle ? <span className={styles.handle}> {c.handle}</span> : null}
           </p>
+          <p className={styles.roleLine}>{c.role}</p>
           <h3 className={styles.headline}>{c.headline}</h3>
 
           <div className={styles.steps} role="tablist" aria-label={`${c.name}'s story`}>
@@ -305,7 +312,17 @@ export default function CaseStudies({ cases, draft }: { cases: CaseStudy[]; draf
                 ))}
               </ol>
             )}
-            {step === 2 && <Results results={c.results} run={step === 2} />}
+            {step === 2 && (
+              <>
+                <Results results={c.results} run={step === 2} />
+                {c.quote && (
+                  <blockquote className={styles.quote}>
+                    <p>&ldquo;{c.quote}&rdquo;</p>
+                    <cite>{c.name.split(" ")[0]}</cite>
+                  </blockquote>
+                )}
+              </>
+            )}
           </div>
 
           {!(last && cases.length === 1) && (
