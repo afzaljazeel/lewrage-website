@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
-import { POSTING_STATUS, REVENUE_BANDS, WEAKEST_P, isQualified, isValidChoice } from "@/lib/3p-audit/config";
-import { sendDeliveryEmail, sendQualifiedNotification, supabaseConfigured, updateLead } from "@/lib/3p-audit/server";
+import { EMAIL_RE, POSTING_STATUS, REVENUE_BANDS, cleanHandle, isQualified, isValidChoice } from "@/lib/3p-audit/config";
+import {
+  clientIp,
+  rateLimited,
+  sendDeliveryEmail,
+  sendQualifiedNotification,
+  supabaseConfigured,
+  updateLead,
+} from "@/lib/3p-audit/server";
 
-// Last step: save the optional answers, mark qualified, send the PDF email (once), ping Afzal if qualified.
+// Last step: save revenue, posting and Instagram handle, mark qualified, send the PDF email (once), ping Afzal if qualified.
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
@@ -14,10 +21,22 @@ export async function POST(req: Request) {
   const token = typeof body.token === "string" ? body.token : "";
   const revenue = isValidChoice(REVENUE_BANDS, body.revenue_band) ? body.revenue_band : null;
   const posting = isValidChoice(POSTING_STATUS, body.posting_status) ? body.posting_status : null;
-  const weakest = isValidChoice(WEAKEST_P, body.weakest_p) ? body.weakest_p : null;
+  const instagram = typeof body.instagram === "string" ? cleanHandle(body.instagram) || null : null;
   const clientOffer = typeof body.offer_type === "string" ? body.offer_type : null;
 
   if (!id || !token || !supabaseConfigured()) {
+    // The lead couldn't be saved (database down or not set up). Still send the PDF email,
+    // so nobody misses out, and log it so it can be found in Vercel's logs.
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const firstName = String(body.first_name ?? "").trim().slice(0, 60);
+    if (EMAIL_RE.test(email) && firstName && !rateLimited(`mail:${clientIp(req)}`, 3)) {
+      console.warn("[3p-audit] lead not stored, emailing anyway", { email, revenue, posting, instagram });
+      try {
+        await sendDeliveryEmail(email, firstName);
+      } catch (err) {
+        console.error("[3p-audit] delivery email failed", err);
+      }
+    }
     return NextResponse.json({ qualified: isQualified(clientOffer, revenue), stored: false });
   }
   let qualified = isQualified(clientOffer, revenue);
@@ -26,7 +45,7 @@ export async function POST(req: Request) {
     const lead = await updateLead(id, token, {
       revenue_band: revenue,
       posting_status: posting,
-      weakest_p: weakest,
+      instagram,
       completed_at: new Date().toISOString(),
     });
     if (!lead) return NextResponse.json({ qualified, stored: false });
@@ -37,7 +56,7 @@ export async function POST(req: Request) {
 
     if (!lead.email_sent_at) {
       try {
-        await sendDeliveryEmail(lead.email, lead.first_name, weakest);
+        await sendDeliveryEmail(lead.email, lead.first_name);
         await updateLead(id, token, { email_sent_at: new Date().toISOString() });
       } catch (err) {
         console.error("[3p-audit] delivery email failed", err);
@@ -49,7 +68,7 @@ export async function POST(req: Request) {
           offer_type: offerType,
           revenue_band: revenue,
           posting_status: posting,
-          weakest_p: weakest,
+          instagram: instagram ? `@${instagram}` : null,
         }).catch((err) => console.error("[3p-audit] notify failed", err));
       }
     }

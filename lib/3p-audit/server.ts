@@ -78,9 +78,9 @@ async function resend(payload: Record<string, unknown>) {
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export async function sendDeliveryEmail(to: string, firstName: string, weakestP?: string | null) {
+export async function sendDeliveryEmail(to: string, firstName: string) {
   const link = `${SITE_URL}${PDF_PATH}`;
-  const hint = startHint(weakestP);
+  const hint = startHint();
   const text = [
     `Hey ${firstName},`,
     ``,

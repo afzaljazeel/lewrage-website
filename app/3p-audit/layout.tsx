@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     description,
     url: "https://3paudit.lewrage.com",
     siteName: "Lewrage",
-    images: [{ url: "/3p-audit/page-1.webp", width: 909, height: 1287, alt: "The 3P Self-Audit" }],
+    images: [{ url: "/3p-audit/page-1-blur.webp", width: 909, height: 1287, alt: "The 3P Self-Audit" }],
   },
 };
 

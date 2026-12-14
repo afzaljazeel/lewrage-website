@@ -12,53 +12,47 @@ export const BOOKING_URL =
 export type Choice = { value: string; label: string };
 
 export const OFFER_TYPES: Choice[] = [
-  { value: "service", label: "Service (agency, coaching, consulting)" },
-  { value: "digital", label: "Digital product" },
-  { value: "both", label: "Both" },
-  { value: "not_yet", label: "Not yet" },
+  { value: "coaching", label: "Coaching or consulting" },
+  { value: "digital", label: "Digital offer (course, community, template)" },
+  { value: "service_product", label: "Service or product business (agency, F&B, software)" },
+  { value: "other", label: "Other" },
 ];
 
 export const REVENUE_BANDS: Choice[] = [
-  { value: "under_5k", label: "Under $5k" },
-  { value: "5k_20k", label: "$5k to $20k" },
-  { value: "20k_50k", label: "$20k to $50k" },
+  { value: "under_10k", label: "Under $10k" },
+  { value: "10k_25k", label: "$10k to $25k" },
+  { value: "25k_50k", label: "$25k to $50k" },
   { value: "50k_100k", label: "$50k to $100k" },
   { value: "100k_plus", label: "$100k+" },
 ];
 
 export const POSTING_STATUS: Choice[] = [
-  { value: "consistent", label: "Yes, consistently" },
+  { value: "consistent_no_clients", label: "Yes, consistently, but I'm not getting clients" },
   { value: "sometimes", label: "Sometimes" },
   { value: "planning", label: "Planning to start" },
   { value: "not_yet", label: "Not yet" },
 ];
 
-export const WEAKEST_P: Choice[] = [
-  { value: "person", label: "Person" },
-  { value: "proof", label: "Proof" },
-  { value: "promise", label: "Promise" },
-  { value: "not_sure", label: "Not sure yet" },
-];
+const QUALIFIED_REVENUE = new Set(["25k_50k", "50k_100k", "100k_plus"]);
 
-const QUALIFIED_REVENUE = new Set(["20k_50k", "50k_100k", "100k_plus"]);
-
-/** Qualified = has an offer AND makes $20k a month or more. */
-export function isQualified(offerType?: string | null, revenueBand?: string | null) {
-  return !!offerType && offerType !== "not_yet" && !!revenueBand && QUALIFIED_REVENUE.has(revenueBand);
+/** Qualified = makes $25k a month or more (any business type). */
+export function isQualified(_offerType?: string | null, revenueBand?: string | null) {
+  return !!revenueBand && QUALIFIED_REVENUE.has(revenueBand);
 }
 
-/** Where to start in the PDF, based on the P they think is weakest. */
-export function startHint(weakestP?: string | null): string {
-  switch (weakestP) {
-    case "person":
-      return "You said Person feels weakest. Start with page 3, then do the self-score on page 6.";
-    case "proof":
-      return "You said Proof feels weakest. Start with page 4, then do the self-score on page 6.";
-    case "promise":
-      return "You said Promise feels weakest. Start with page 5, then do the self-score on page 6.";
-    default:
-      return "Start with the self-score on page 6. It takes about 10 minutes and shows you which P to fix first.";
-  }
+/** What to do first with the PDF. */
+export function startHint(): string {
+  return "Start with the self-score on page 4. It takes about 10 minutes and shows you which P is costing you clients.";
+}
+
+/** Clean an Instagram handle typed as @name, name or a profile link. Returns "" if it isn't valid. */
+export function cleanHandle(raw: string): string {
+  const h = raw
+    .trim()
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+    .replace(/^@+/, "")
+    .replace(/[/?#].*$/, "");
+  return /^[A-Za-z0-9._]{1,30}$/.test(h) ? h : "";
 }
 
 export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
