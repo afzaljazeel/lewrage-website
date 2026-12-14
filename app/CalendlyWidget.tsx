@@ -18,5 +18,5 @@ export default function CalendlyWidget() {
   // Dark embed to match the site (colour options apply on Calendly plans that support them).
   const url = `${BASE}${BASE.includes("?") ? "&" : "?"}hide_gdpr_banner=1&background_color=111111&text_color=ffffff&primary_color=ffee8c`;
 
-  return <div className="calendly-inline-widget" data-url={url} style={{ minWidth: 320, height: 700 }} />;
+  return <div className="calendly-inline-widget" data-url={url} style={{ width: "100%", minWidth: 0, height: 700 }} />;
 }
