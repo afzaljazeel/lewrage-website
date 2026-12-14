@@ -24,16 +24,26 @@
   color: inherit;
 }
 
+/* Wraps the nav and the page so the nav can run full width while the page stays narrow. */
+.shell {
+  --ink: #111111;
+  --yellow: #ffee8c;
+  background: #fff;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
 .nav {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: 0 calc(50% - 50vw);
-  background: #111111;
+  font-family: var(--font-inter), Inter, Arial, sans-serif;
+  background: #0b0b0b;
+  border-bottom: 1px solid #262626;
   color: #fff;
 }
 .navInner {
-  max-width: 1040px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
