@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { emailSender } from "@/lib/3p-audit/server";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ export async function GET() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const resendKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUDIT_EMAIL_FROM || "Afzal from Lewrage <afzal@lewrage.com>";
+  const from = emailSender();
 
   const checks: Record<string, unknown> = {
     SUPABASE_URL: !!url,

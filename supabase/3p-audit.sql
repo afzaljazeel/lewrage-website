@@ -10,10 +10,11 @@ create table if not exists public.audit_leads (
   email text not null,
   offer_type text not null check (offer_type in ('coaching','digital','service_product','other')),
   newsletter_opt_in boolean not null default false,
-  revenue_band text check (revenue_band in ('under_10k','10k_25k','25k_50k','50k_100k','100k_plus')),
+  revenue_band text check (revenue_band in ('under_5k','5k_10k','under_10k','10k_25k','25k_50k','50k_100k','100k_plus')),
   posting_status text check (posting_status in ('consistent_no_clients','sometimes','planning','not_yet')),
   weakest_p text check (weakest_p in ('person','proof','promise','not_sure')), -- no longer asked
   instagram text,
+  phone text check (phone is null or phone ~ '^\+?[0-9]{7,15}$'),
   qualified boolean not null default false,
   completed_at timestamptz,
   email_sent_at timestamptz,
@@ -64,3 +65,11 @@ group by 1
 order by visits desc;
 
 revoke all on public.audit_funnel_by_reel from anon, authenticated;
+
+-- Added 2026-12-14: optional WhatsApp number (run once on an existing database).
+alter table public.audit_leads add column if not exists phone text check (phone is null or phone ~ '^\+?[0-9]{7,15}$');
+
+-- Added 2026-12-14: revenue split into $0-5k and $5k-10k (under_10k kept for older rows).
+alter table public.audit_leads drop constraint audit_leads_revenue_band_check;
+alter table public.audit_leads add constraint audit_leads_revenue_band_check
+  check (revenue_band in ('under_5k','5k_10k','under_10k','10k_25k','25k_50k','50k_100k','100k_plus'));
