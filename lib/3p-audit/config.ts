@@ -17,7 +17,8 @@ export const OFFER_TYPES: Choice[] = [
 ];
 
 export const REVENUE_BANDS: Choice[] = [
-  { value: "under_10k", label: "Under $10k" },
+  { value: "under_5k", label: "$0 to $5k" },
+  { value: "5k_10k", label: "$5k to $10k" },
   { value: "10k_25k", label: "$10k to $25k" },
   { value: "25k_50k", label: "$25k to $50k" },
   { value: "50k_100k", label: "$50k to $100k" },
@@ -31,9 +32,9 @@ export const POSTING_STATUS: Choice[] = [
   { value: "not_yet", label: "Not yet" },
 ];
 
-const QUALIFIED_REVENUE = new Set(["25k_50k", "50k_100k", "100k_plus"]);
+const QUALIFIED_REVENUE = new Set(["5k_10k", "10k_25k", "25k_50k", "50k_100k", "100k_plus"]);
 
-/** Qualified = makes $25k a month or more (any business type). */
+/** Qualified = makes $5k a month or more (any business type). Afzal gets an email for these. */
 export function isQualified(_offerType?: string | null, revenueBand?: string | null) {
   return !!revenueBand && QUALIFIED_REVENUE.has(revenueBand);
 }
