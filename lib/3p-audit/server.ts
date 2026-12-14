@@ -1,6 +1,6 @@
 // Server-only helpers for the 3P Self-Audit: Supabase (REST, service role) and Resend (REST).
 // No SDKs, so the marketing site stays dependency-free.
-import { PDF_PATH, startHint } from "./config";
+import { BOOKING_URL, INSTAGRAM_URL, PDF_PATH, startHint } from "./config";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -60,10 +60,18 @@ export async function insertEvent(row: Record<string, unknown>) {
 // ── Email ────────────────────────────────────────────────────────────────
 
 const RESEND_KEY = process.env.RESEND_API_KEY;
-const FROM = process.env.AUDIT_EMAIL_FROM || "Afzal from Lewrage <afzal@lewrage.com>";
-const REPLY_TO = process.env.AUDIT_EMAIL_REPLY_TO || "afzal@lewrage.com";
+const SENDER_NAME = "Afzal Jazeel";
+// Whatever is set in AUDIT_EMAIL_FROM ("x@y.com" or "Name <x@y.com>"), the sender name shown is always Afzal Jazeel.
+const FROM_ADDRESS = (process.env.AUDIT_EMAIL_FROM || "").match(/[^\s<>"]+@[^\s<>"]+/)?.[0] || "afzal@app.lewrage.com";
+const FROM = `${SENDER_NAME} <${FROM_ADDRESS}>`;
+const REPLY_TO = process.env.AUDIT_EMAIL_REPLY_TO || "afzaljazeel@gmail.com";
 const NOTIFY_TO = process.env.AUDIT_NOTIFY_EMAIL;
 const SITE_URL = process.env.AUDIT_SITE_URL || "https://3paudit.lewrage.com";
+const MAIN_SITE = "https://lewrage.com";
+
+export function emailSender() {
+  return FROM;
+}
 
 async function resend(payload: Record<string, unknown>) {
   if (!RESEND_KEY) throw new Error("Resend is not configured");
@@ -75,12 +83,33 @@ async function resend(payload: Record<string, unknown>) {
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export async function sendDeliveryEmail(to: string, firstName: string) {
+function bookingLink(firstName: string, email: string) {
+  const sep = BOOKING_URL.includes("?") ? "&" : "?";
+  return `${BOOKING_URL}${sep}name=${encodeURIComponent(firstName)}&email=${encodeURIComponent(email)}`;
+}
+
+// Plain, hand-written style: black text on white, one button, small signature with the black W mark.
+const SIGNATURE_HTML = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;border-top:1px solid #e5e5e5">
+<tr>
+<td style="padding-top:18px;padding-right:14px;vertical-align:middle"><img src="${SITE_URL}/3p-audit/w-mark.png" width="40" height="32" alt="Lewrage" style="display:block;border:0"></td>
+<td style="padding-top:18px;vertical-align:middle;font-family:Inter,Arial,sans-serif;line-height:1.4">
+<div style="font-size:15px;font-weight:700;color:#111111">${SENDER_NAME}</div>
+<div style="font-size:13px;color:#6b6b6b">Lewrage</div>
+<div style="font-size:13px;margin-top:2px"><a href="${MAIN_SITE}" style="color:#111111;text-decoration:underline">lewrage.com</a>${
+  INSTAGRAM_URL !== "https://www.instagram.com/"
+    ? ` <span style="color:#6b6b6b">·</span> <a href="${INSTAGRAM_URL}" style="color:#111111;text-decoration:underline">Instagram</a>`
+    : ""
+}</div>
+</td>
+</tr>
+</table>`;
+
+export function deliveryEmail(to: string, firstName: string) {
   const link = `${SITE_URL}${PDF_PATH}`;
   const hint = startHint();
+  const book = bookingLink(firstName, to);
   const text = [
     `Hey ${firstName},`,
     ``,
@@ -90,16 +119,27 @@ export async function sendDeliveryEmail(to: string, firstName: string) {
     ``,
     `Got questions after? Just reply to this email, I read every one.`,
     ``,
-    `Afzal`,
+    `If you'd rather talk it through, book a free call and I'll tell you which P I'd fix first: ${book}`,
+    ``,
+    `--`,
+    `${SENDER_NAME}`,
+    `Lewrage · ${MAIN_SITE}`,
   ].join("\n");
   const html = `<div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.6;color:#111111;max-width:520px">
 <p>Hey ${esc(firstName)},</p>
 <p>Here's your 3P Self-Audit: <a href="${link}" style="color:#111111;font-weight:600">Download the 3P Self-Audit (PDF)</a></p>
 <p>${esc(hint)}</p>
 <p>Got questions after? Just reply to this email, I read every one.</p>
-<p>Afzal</p>
+<p>If you'd rather talk it through, book a free call and I'll tell you which P I'd fix first.</p>
+<p style="margin:22px 0"><a href="${esc(book)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px">Book a free call</a></p>
+<p style="margin:0">Afzal</p>
+${SIGNATURE_HTML}
 </div>`;
-  await resend({ from: FROM, to, reply_to: REPLY_TO, subject: "Your 3P Self-Audit", text, html });
+  return { from: FROM, to, reply_to: REPLY_TO, subject: "Your 3P Self-Audit", text, html };
+}
+
+export async function sendDeliveryEmail(to: string, firstName: string) {
+  await resend(deliveryEmail(to, firstName));
 }
 
 export async function sendQualifiedNotification(lead: Record<string, unknown>) {
@@ -110,6 +150,7 @@ export async function sendQualifiedNotification(lead: Record<string, unknown>) {
   await resend({
     from: FROM,
     to: NOTIFY_TO,
+    reply_to: typeof lead.email === "string" ? lead.email : undefined,
     subject: `Qualified 3P lead: ${String(lead.first_name ?? "")}`,
     text: lines.join("\n"),
   });

@@ -12,6 +12,7 @@ import {
   REVENUE_BANDS,
   isQualified,
   cleanHandle,
+  cleanPhone,
   startHint,
   type Choice,
 } from "@/lib/3p-audit/config";
@@ -25,6 +26,7 @@ type Answers = {
   revenue_band: string;
   posting_status: string;
   instagram: string;
+  phone: string;
 };
 
 const EMPTY: Answers = {
@@ -35,6 +37,7 @@ const EMPTY: Answers = {
   revenue_band: "",
   posting_status: "",
   instagram: "",
+  phone: "",
 };
 
 type ChoiceStep = {
@@ -44,9 +47,9 @@ type ChoiceStep = {
   choices: Choice[];
   optional: boolean;
 };
-type Step = { kind: "name" } | { kind: "email" } | { kind: "instagram" } | ChoiceStep;
+type Step = { kind: "name" } | { kind: "email" } | { kind: "phone" } | { kind: "instagram" } | ChoiceStep;
 
-// Order agreed with Afzal: name, email, offer (required), then revenue, posting, and Instagram handle (optional).
+// Order agreed with Afzal: name, email, offer (required), then WhatsApp number, revenue, posting and Instagram handle (optional).
 const STEPS: Step[] = [
   { kind: "name" },
   { kind: "email" },
@@ -57,6 +60,7 @@ const STEPS: Step[] = [
     choices: OFFER_TYPES,
     optional: false,
   },
+  { kind: "phone" },
   {
     kind: "choice",
     key: "revenue_band",
@@ -205,6 +209,7 @@ export default function AuditFlow() {
           revenue_band: a.revenue_band || null,
           posting_status: a.posting_status || null,
           instagram: a.instagram ? cleanHandle(a.instagram) || null : null,
+          phone: a.phone ? cleanPhone(a.phone) || null : null,
         }),
       });
       const data = await r.json().catch(() => ({}));
@@ -224,6 +229,8 @@ export default function AuditFlow() {
     if (s.kind === "name" && !updated.first_name.trim()) return setError("Please add your first name.");
     if (s.kind === "email" && !EMAIL_RE.test(updated.email.trim()))
       return setError("Please check your email, for example name@gmail.com");
+    if (s.kind === "phone" && updated.phone.trim() && !cleanPhone(updated.phone))
+      return setError("Please add the full number with country code, for example +44 7700 900123, or skip.");
     if (s.kind === "instagram" && updated.instagram.trim() && !cleanHandle(updated.instagram))
       return setError("That doesn't look like an Instagram handle. Try @yourname, or skip.");
     track("step_done", step + 1);
@@ -285,11 +292,7 @@ export default function AuditFlow() {
         </div>
 
         {done ? (
-          <ThankYou
-            name={answers.first_name}
-            qualified={done.qualified}
-            bookingHref={bookingHref}
-          />
+          <ThankYou name={answers.first_name} qualified={done.qualified} bookingHref={bookingHref} />
         ) : (
           <div className={styles.stepBody} key={step}>
             {s.kind === "name" && (
@@ -374,6 +377,48 @@ export default function AuditFlow() {
                     Privacy
                   </a>
                 </p>
+              </form>
+            )}
+
+            {s.kind === "phone" && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  next();
+                }}
+              >
+                <label className={styles.question} htmlFor="a-phone">
+                  What&apos;s your WhatsApp number?
+                </label>
+                <input
+                  id="a-phone"
+                  ref={inputRef}
+                  className={styles.input}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  enterKeyHint="next"
+                  value={answers.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  maxLength={24}
+                  placeholder="+44 7700 900123"
+                />
+                <p className={styles.small}>Optional. Only if you&apos;d like a quick follow-up from me. No spam.</p>
+                {error && <p className={styles.error}>{error}</p>}
+                <button type="submit" className={styles.cta}>
+                  Next
+                </button>
+                <button
+                  type="button"
+                  className={styles.skip}
+                  onClick={() => {
+                    const updated = { ...answers, phone: "" };
+                    setAnswers(updated);
+                    next(updated);
+                  }}
+                >
+                  Skip
+                </button>
               </form>
             )}
 
@@ -467,9 +512,7 @@ function ThankYou(props: { name: string; qualified: boolean; bookingHref: string
   const { name, qualified, bookingHref } = props;
   return (
     <div className={styles.stepBody}>
-      <h2 className={styles.thanksTitle}>
-        It&apos;s yours{name ? `, ${name.trim()}` : ""}.
-      </h2>
+      <h2 className={styles.thanksTitle}>It&apos;s yours{name ? `, ${name.trim()}` : ""}.</h2>
       <a
         href={PDF_PATH}
         target="_blank"
@@ -511,8 +554,8 @@ function ThankYou(props: { name: string; qualified: boolean; bookingHref: string
           <>
             <h3 className={styles.nextTitle}>What&apos;s next</h3>
             <p>
-              I post a new breakdown every week on Instagram. When you&apos;ve done the self-score, DM me
-              &quot;3P&quot; with your three scores and I&apos;ll tell you where I&apos;d start.
+              I post a new breakdown every week on Instagram. When you&apos;ve done the self-score, DM me &quot;3P&quot;
+              with your three scores and I&apos;ll tell you where I&apos;d start.
             </p>
             <a
               href={INSTAGRAM_URL}

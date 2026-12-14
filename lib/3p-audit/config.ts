@@ -3,11 +3,9 @@
 
 export const PDF_PATH = "/3p-audit/3p-self-audit.pdf";
 
-export const INSTAGRAM_URL =
-  process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/";
+export const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/";
 
-export const BOOKING_URL =
-  process.env.NEXT_PUBLIC_BOOKING_URL || "https://calendly.com/afzaljazeel/30min";
+export const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL || "https://calendly.com/afzaljazeel/30min";
 
 export type Choice = { value: string; label: string };
 
@@ -62,3 +60,11 @@ export function isValidChoice(list: Choice[], value: unknown): value is string {
 }
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Optional WhatsApp / phone number: keeps a leading + and the digits. Returns "" if it isn't 7 to 15 digits. */
+export function cleanPhone(raw: string) {
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 7 || digits.length > 15) return "";
+  return (trimmed.startsWith("+") || trimmed.startsWith("00") ? "+" : "") + digits.replace(/^00/, "");
+}

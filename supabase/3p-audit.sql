@@ -14,6 +14,7 @@ create table if not exists public.audit_leads (
   posting_status text check (posting_status in ('consistent_no_clients','sometimes','planning','not_yet')),
   weakest_p text check (weakest_p in ('person','proof','promise','not_sure')), -- no longer asked
   instagram text,
+  phone text check (phone is null or phone ~ '^\+?[0-9]{7,15}$'),
   qualified boolean not null default false,
   completed_at timestamptz,
   email_sent_at timestamptz,
@@ -64,3 +65,6 @@ group by 1
 order by visits desc;
 
 revoke all on public.audit_funnel_by_reel from anon, authenticated;
+
+-- Added 2026-12-14: optional WhatsApp number (run once on an existing database).
+alter table public.audit_leads add column if not exists phone text check (phone is null or phone ~ '^\+?[0-9]{7,15}$');
