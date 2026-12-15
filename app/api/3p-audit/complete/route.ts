@@ -30,6 +30,7 @@ export async function POST(req: Request) {
   const revenue = isValidChoice(REVENUE_BANDS, body.revenue_band) ? body.revenue_band : null;
   const posting = isValidChoice(POSTING_STATUS, body.posting_status) ? body.posting_status : null;
   const instagram = typeof body.instagram === "string" ? cleanHandle(body.instagram) || null : null;
+  // The browser sends the number already in international form (+44...), checked against its country.
   const phone = typeof body.phone === "string" ? cleanPhone(body.phone) || null : null;
   const clientOffer = typeof body.offer_type === "string" ? body.offer_type : null;
 
