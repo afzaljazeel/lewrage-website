@@ -17,6 +17,8 @@ import {
   type Choice,
 } from "@/lib/3p-audit/config";
 import { track, utm, visitId } from "@/lib/3p-audit/track";
+import { countries, examplePlaceholder, guessCountry } from "@/lib/3p-audit/phone";
+import type { CountryCode } from "libphonenumber-js/min";
 
 type Answers = {
   first_name: string;
@@ -27,6 +29,7 @@ type Answers = {
   posting_status: string;
   instagram: string;
   phone: string;
+  phone_country: string;
 };
 
 const EMPTY: Answers = {
@@ -38,6 +41,7 @@ const EMPTY: Answers = {
   posting_status: "",
   instagram: "",
   phone: "",
+  phone_country: "",
 };
 
 type ChoiceStep = {
@@ -117,6 +121,11 @@ export default function AuditFlow() {
       sessionStorage.setItem(STORE_KEY, JSON.stringify({ answers, step, lead: leadIds.current }));
     } catch {}
   }, [answers, step, done]);
+
+  // Pre-pick the country code from the browser language; they can change it.
+  useEffect(() => {
+    setAnswers((a) => (a.phone_country ? a : { ...a, phone_country: guessCountry() }));
+  }, []);
 
   const openFlow = useCallback(() => {
     if (!startedAt.current) startedAt.current = Date.now();
@@ -209,7 +218,7 @@ export default function AuditFlow() {
           revenue_band: a.revenue_band || null,
           posting_status: a.posting_status || null,
           instagram: a.instagram ? cleanHandle(a.instagram) || null : null,
-          phone: a.phone ? cleanPhone(a.phone) || null : null,
+          phone: a.phone.trim() ? cleanPhone(a.phone, a.phone_country) || null : null,
         }),
       });
       const data = await r.json().catch(() => ({}));
@@ -229,8 +238,12 @@ export default function AuditFlow() {
     if (s.kind === "name" && !updated.first_name.trim()) return setError("Please add your first name.");
     if (s.kind === "email" && !EMAIL_RE.test(updated.email.trim()))
       return setError("Please check your email, for example name@gmail.com");
-    if (s.kind === "phone" && updated.phone.trim() && !cleanPhone(updated.phone))
-      return setError("Please add the full number with country code, for example +44 7700 900123, or skip.");
+    if (s.kind === "phone" && updated.phone.trim() && !cleanPhone(updated.phone, updated.phone_country)) {
+      const c = countries().find((x) => x.code === updated.phone_country);
+      return setError(
+        `That number doesn't look right for ${c ? c.name : "that country"}. Check the digits, or pick another country code.`,
+      );
+    }
     if (s.kind === "instagram" && updated.instagram.trim() && !cleanHandle(updated.instagram))
       return setError("That doesn't look like an Instagram handle. Try @yourname, or skip.");
     track("step_done", step + 1);
@@ -390,20 +403,20 @@ export default function AuditFlow() {
                 <label className={styles.question} htmlFor="a-phone">
                   What&apos;s your WhatsApp number?
                 </label>
-                <input
-                  id="a-phone"
-                  ref={inputRef}
-                  className={styles.input}
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  enterKeyHint="next"
-                  value={answers.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                  maxLength={24}
-                  placeholder="+44 7700 900123"
+                <PhoneField
+                  inputRef={inputRef}
+                  country={(answers.phone_country || "US") as CountryCode}
+                  number={answers.phone}
+                  invalid={!!error}
+                  onCountry={(c) => {
+                    setError("");
+                    set("phone_country", c);
+                  }}
+                  onNumber={(n) => {
+                    setError("");
+                    set("phone", n);
+                  }}
                 />
-                <p className={styles.small}>Optional. Only if you&apos;d like a quick follow-up from me. No spam.</p>
                 {error && <p className={styles.error}>{error}</p>}
                 <button type="submit" className={styles.cta}>
                   Next
@@ -569,6 +582,59 @@ function ThankYou(props: { name: string; qualified: boolean; bookingHref: string
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function PhoneField(props: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  country: CountryCode;
+  number: string;
+  invalid: boolean;
+  onCountry: (c: CountryCode) => void;
+  onNumber: (n: string) => void;
+}) {
+  const { inputRef, country, number, invalid, onCountry, onNumber } = props;
+  const list = countries();
+  const current = list.find((c) => c.code === country) ?? list[0];
+  return (
+    <div className={`${styles.phoneRow} ${invalid ? styles.phoneInvalid : ""}`}>
+      <div className={styles.cc}>
+        <span className={styles.ccShown} aria-hidden="true">
+          <span className={styles.ccFlag}>{current.flag}</span>
+          {current.dial}
+          <span className={styles.ccCaret}>▾</span>
+        </span>
+        <select
+          className={styles.ccSelect}
+          aria-label="Country code"
+          value={current.code}
+          onChange={(e) => {
+            onCountry(e.target.value as CountryCode);
+            inputRef.current?.focus();
+          }}
+        >
+          {list.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.flag} {c.name} ({c.dial})
+            </option>
+          ))}
+        </select>
+      </div>
+      <input
+        id="a-phone"
+        ref={inputRef}
+        className={styles.phoneInput}
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel-national"
+        enterKeyHint="next"
+        value={number}
+        onChange={(e) => onNumber(e.target.value.replace(/[^\d\s()-]/g, ""))}
+        maxLength={20}
+        placeholder={examplePlaceholder(country)}
+        aria-invalid={invalid}
+      />
     </div>
   );
 }

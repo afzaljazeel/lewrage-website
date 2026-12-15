@@ -1,6 +1,8 @@
 // Shared config for the 3P Self-Audit lead page (3paudit.lewrage.com).
 // Used by both the browser form and the server routes, so keep it free of secrets.
 
+import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/min";
+
 export const PDF_PATH = "/3p-audit/3p-self-audit.pdf";
 
 export const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/";
@@ -62,10 +64,15 @@ export function isValidChoice(list: Choice[], value: unknown): value is string {
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Optional WhatsApp / phone number: keeps a leading + and the digits. Returns "" if it isn't 7 to 15 digits. */
-export function cleanPhone(raw: string) {
-  const trimmed = raw.trim();
-  const digits = trimmed.replace(/\D/g, "");
-  if (digits.length < 7 || digits.length > 15) return "";
-  return (trimmed.startsWith("+") || trimmed.startsWith("00") ? "+" : "") + digits.replace(/^00/, "");
+/**
+ * WhatsApp number: checked against the picked country's real number rules (length and prefixes).
+ * Returns the number in international form (+447911123456), or "" if it isn't valid.
+ */
+export function cleanPhone(raw: string, country?: string) {
+  try {
+    const parsed = parsePhoneNumberFromString(raw.trim(), country as CountryCode | undefined);
+    return parsed && parsed.isValid() ? parsed.number : "";
+  } catch {
+    return "";
+  }
 }
